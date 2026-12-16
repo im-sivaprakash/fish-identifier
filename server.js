@@ -56,7 +56,7 @@ const client = new Anthropic(); // reads ANTHROPIC_API_KEY from .env / environme
 const app = express();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB (Claude's per-image limit)
+  limits: { fileSize: 4 * 1024 * 1024 }, // 4 MB (Vercel caps request bodies at 4.5 MB)
   fileFilter: (_req, file, cb) => cb(null, ALLOWED_TYPES.includes(file.mimetype)),
 });
 
@@ -69,7 +69,7 @@ app.get("/api/languages", (_req, res) => {
 app.post("/api/identify", (req, res) => {
   upload.single("image")(req, res, async (uploadErr) => {
     if (uploadErr) {
-      const msg = uploadErr.code === "LIMIT_FILE_SIZE" ? "Image is larger than 5 MB." : uploadErr.message;
+      const msg = uploadErr.code === "LIMIT_FILE_SIZE" ? "Image is larger than 4 MB." : uploadErr.message;
       return res.status(400).json({ error: msg });
     }
     if (!req.file) {
@@ -138,9 +138,15 @@ app.post("/api/identify", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Fish Identifier running at http://localhost:${PORT}`);
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.warn("Warning: ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.");
-  }
-});
+// On Vercel, the platform runs the exported app (and serves public/ from its CDN).
+// Locally, we start the server ourselves.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Fish Identifier running at http://localhost:${PORT}`);
+    if (!process.env.ANTHROPIC_API_KEY) {
+      console.warn("Warning: ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.");
+    }
+  });
+}
+
+export default app;
