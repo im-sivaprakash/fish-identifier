@@ -4,6 +4,17 @@ Upload a photo of a fish and get its name, scientific name, origin, habitat, siz
 edibility and a fun fact, in up to 5 languages (English, Tamil, Hindi, Malayalam, Telugu,
 Kannada, Bengali, Marathi, Spanish, French, Arabic, Chinese, Japanese).
 
+## Features
+
+- 📷 **Take photo**: live camera with a shutter button and front/back flip. It falls back to
+  the phone's camera app where live camera isn't available.
+- 🖼️ **Upload photo**: pick from the gallery or files, or drag and drop on desktop. Big photos are
+  shrunk in the browser first, so uploads are fast and stay under the 5 MB limit.
+- 🌐 Results in up to 5 languages, one tab each
+- 🔊 **Listen**: reads the result aloud in the selected language
+- 🕘 **History**: your last 20 identifications are saved in this browser. Tap one to reopen it.
+- 📱 Mobile-first layout with large touch targets and a full-screen camera
+
 Built with Node.js + Express on the server, plain HTML/CSS/JS in the browser, and Claude's vision
 model (`claude-opus-5-5`) for identification.
 
@@ -18,6 +29,15 @@ npm start                 # open http://localhost:3000
 ```
 
 Get an API key at https://console.anthropic.com (Settings → API Keys).
+
+**Camera on a phone:** browsers allow the live camera only on `https://` or `localhost`.
+If you open the app from your phone at `http://<your-computer-ip>:3000`, the **Take photo**
+button opens the phone's normal camera app instead, which still works. For the live camera,
+deploy the app (it gets https), or use a tunnel such as `npx localtunnel --port 3000`.
+
+**Listen** uses the voices installed on your device. If a language is silent, add that
+language's voice in your phone or computer's text-to-speech settings.
+
 Use `npm run dev` to restart the server automatically when you edit `server.js`.
 
 ## How it works
@@ -55,6 +75,6 @@ The API key is read only on the server, from `.env`. It is never sent to the bro
 
 ## Ideas for next steps
 
-- Save a history of identified fish (SQLite or localStorage)
+- Sync history across devices (database + login)
 - Deploy it (Render, Railway, Fly.io) so it works from your phone
-- Add a "Listen" button that reads results aloud in each language (browser Speech Synthesis API)
+- Install it on your home screen as an app (PWA manifest + service worker)
