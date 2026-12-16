@@ -74,10 +74,13 @@ legend small { font-weight: 400; color: var(--muted); }
 .chips label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Keep the main action reachable with a thumb on phones. */
-#submit {
+.actions {
   position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5;
-  width: 100%; font-size: 1.05rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  display: flex; gap: 10px;
 }
+.actions button { font-size: 1.05rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); }
+.actions #submit { flex: 1; }
+.actions #reset { flex: 0 0 auto; }
 
 #status { min-height: 1.5em; margin: 12px 0; color: var(--muted); }
 #status.error { color: var(--error); }
@@ -164,7 +167,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.85); }
   .card { padding: 20px; }
   .card dl { grid-template-columns: max-content 1fr; gap: 10px 16px; }
   .card dt { margin-top: 0; font-size: 1rem; }
-  #submit { position: static; box-shadow: none; }
+  .actions { position: static; }
+  .actions button { box-shadow: none; }
   dialog#camera-dialog { width: min(720px, 92vw); height: auto; max-height: 90vh; margin: auto; border-radius: 16px; overflow: hidden; }
   #video { max-height: 70vh; }
 }

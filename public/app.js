@@ -27,7 +27,8 @@ const $ = (id) => document.getElementById(id);
 const form = $("form"), drop = $("drop"), preview = $("preview");
 const submitBtn = $("submit"), statusEl = $("status"), resultEl = $("result");
 let maxLanguages = 5;
-let currentPhoto = null;        // { blob, dataUrl } of the resized photo ready to send
+let currentPhoto = null;
+let requestId = 0;           // lets "Start over" ignore an answer still on its way        // { blob, dataUrl } of the resized photo ready to send
 
 // ---------- Language chips ----------
 async function loadLanguages() {
@@ -55,6 +56,7 @@ async function usePhoto(source) {
     preview.hidden = false;
     $("drop-text").hidden = true;
     submitBtn.disabled = false;
+    $("reset").hidden = false;
     showStatus("");
   } catch {
     showStatus("Couldn't read that image. Try a JPEG or PNG photo.", true);
@@ -152,17 +154,19 @@ form.addEventListener("submit", async (e) => {
   resultEl.hidden = true;
   stopSpeaking();
   showStatus("Identifying… this can take 10–30 seconds.");
+  const myId = ++requestId;
   try {
     const res = await fetch("/api/identify", { method: "POST", body });
     const data = await res.json();
+    if (myId !== requestId) return; // user pressed "Start over" meanwhile
     if (!res.ok) throw new Error(data.error || "Something went wrong.");
     renderResult(data);
     if (data.is_fish) await saveToHistory(data, currentPhoto.dataUrl);
     showStatus("");
   } catch (err) {
-    showStatus(err.message, true);
+    if (myId === requestId) showStatus(err.message, true);
   } finally {
-    submitBtn.disabled = false;
+    if (myId === requestId) submitBtn.disabled = !currentPhoto;
   }
 });
 
@@ -301,6 +305,24 @@ $("clear-history").addEventListener("click", () => {
     renderHistory();
   }
 });
+
+// ---------- Start over ----------
+function resetAll() {
+  requestId++;
+  stopSpeaking();
+  closeCamera();
+  currentPhoto = null;
+  preview.removeAttribute("src");
+  preview.hidden = true;
+  $("drop-text").hidden = false;
+  submitBtn.disabled = true;
+  $("reset").hidden = true;
+  resultEl.hidden = true;
+  $("summary").innerHTML = $("tabs").innerHTML = $("card").innerHTML = "";
+  showStatus("");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("reset").addEventListener("click", resetAll);
 
 function showStatus(msg, isError = false) {
   statusEl.textContent = msg;
