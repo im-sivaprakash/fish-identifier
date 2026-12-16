@@ -42,7 +42,7 @@ Use `npm run dev` to restart the server automatically when you edit `server.js`.
 
 ## Deploy to Vercel (free)
 
-No config file is needed: Vercel detects the Express app in `server.js` and serves `public/` from its CDN.
+Vercel detects the Express app in `server.js` and serves `public/` from its CDN.
 
 1. Sign in at https://vercel.com with your GitHub account.
 2. Click **Add New… → Project** and **Import** the `fish-identifier` repository.
