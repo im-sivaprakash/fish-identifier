@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fish Identifier</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🐟 Fish Identifier</h1>
+    <p>Upload a photo of a fish to learn its name, origin and more, in your languages.</p>
+  </header>
+
+  <main>
+    <form id="form">
+      <label id="drop" class="drop" for="file">
+        <input id="file" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden />
+        <img id="preview" alt="" hidden />
+        <span id="drop-text">Tap to choose or take a photo<br /><small>or drag and drop · JPEG, PNG, WEBP · max 5 MB</small></span>
+      </label>
+
+      <fieldset>
+        <legend>Languages <small id="lang-hint"></small></legend>
+        <div id="languages" class="chips"></div>
+      </fieldset>
+
+      <button id="submit" type="submit" disabled>Identify fish</button>
+    </form>
+
+    <p id="status" role="status"></p>
+
+    <section id="result" hidden>
+      <div id="summary" class="summary"></div>
+      <div id="tabs" class="tabs" role="tablist"></div>
+      <div id="card" class="card"></div>
+    </section>
+  </main>
+
+  <footer>AI identification can be wrong. Don't rely on it to decide whether a fish is safe to eat.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
