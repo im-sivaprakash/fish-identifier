@@ -129,9 +129,15 @@ app.post("/api/identify", (req, res) => {
       } else if (err instanceof Anthropic.RateLimitError) {
         return res.status(429).json({ error: "Too many requests right now. Please wait a moment and retry." });
       } else if (err instanceof Anthropic.BadRequestError) {
-        return res.status(400).json({ error: "The image could not be processed. Try another photo." });
+        // Show the API's own reason (e.g. "Your credit balance is too low…").
+        const reason = err.error?.error?.message || err.message;
+        if (/credit balance/i.test(reason)) {
+          return res.status(402).json({ error: "The app's Anthropic account is out of credits. Add credits in the Anthropic Console (Billing)." });
+        }
+        return res.status(400).json({ error: `The AI service rejected the request: ${reason}` });
       } else if (err instanceof Anthropic.APIError) {
-        return res.status(502).json({ error: `AI service error (${err.status ?? "network"}). Please retry.` });
+        const reason = err.error?.error?.message || err.message;
+        return res.status(502).json({ error: `AI service error (${err.status ?? "network"}): ${reason}` });
       }
       return res.status(500).json({ error: "Unexpected server error." });
     }
