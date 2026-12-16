@@ -60,6 +60,11 @@ const upload = multer({
   fileFilter: (_req, file, cb) => cb(null, ALLOWED_TYPES.includes(file.mimetype)),
 });
 
+// On Vercel the public/ files live on the CDN, not in this function, so send
+// visitors of "/" to the CDN copy of the page.
+if (process.env.VERCEL) {
+  app.get("/", (_req, res) => res.redirect(302, "/index.html"));
+}
 app.use(express.static("public"));
 
 app.get("/api/languages", (_req, res) => {
